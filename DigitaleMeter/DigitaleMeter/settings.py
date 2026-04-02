@@ -25,12 +25,13 @@ SECRET_KEY = 'django-insecure-u0-qp!-9c+2*0+sj*tj@8(g_&)f_zoc#ed)qsmykjndy7fj)bb
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    'corsheaders',
     'daphne',
     'channels',
     'django.contrib.admin',
@@ -49,6 +50,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
 ROOT_URLCONF = 'DigitaleMeter.urls'
@@ -71,6 +73,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'DigitaleMeter.wsgi.application'
 ASGI_APPLICATION = "DigitaleMeter.asgi.application"
 
+CORS_ALLOW_ALL_ORIGINS = True
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

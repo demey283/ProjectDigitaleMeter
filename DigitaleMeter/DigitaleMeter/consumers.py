@@ -3,7 +3,7 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 import json
 import asyncio
 import serial
-
+import random
 PORT = "COM2"
 BAUDRATE = 115200
 
@@ -11,6 +11,9 @@ class P1Consumer(AsyncWebsocketConsumer):
     async def connect(self):
         await self.accept()
         self.send_task = None
+        for i in range(10):
+            await self.send(text_data=json.dumps({"message": f"Verbonden met server{i}", "value": random.randint(0,10)}))
+            await asyncio.sleep(0.5)
 
         self.send_task = asyncio.create_task(self.read_p1())
 
