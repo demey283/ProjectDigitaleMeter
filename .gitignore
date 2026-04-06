@@ -1,0 +1,10 @@
+*.deb
+*.exe
+*.pkg
+__pycache__/
+*.pyc
+venv/
+node_modules/
+frontend/dist/
+db.sqlite3
+.env

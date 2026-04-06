@@ -16,9 +16,15 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from . import views
+from p1 import views
+
+from django.views.generic import TemplateView
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('jello/', views.current_datetime)
+    path("admin/", admin.site.urls),
+    path("api/geschiedenis/", views.geschiedenis),
+    path("", TemplateView.as_view(template_name="index.html")),
 ]
+
+urlpatterns += staticfiles_urlpatterns()
