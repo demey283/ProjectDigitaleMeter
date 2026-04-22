@@ -129,3 +129,11 @@ STATIC_URL = '/assets/'
 STATICFILES_DIRS = [
     '/home/demey/ProjectDigitaleMeter/frontend/dist/assets',  # volledig pad
     ]
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("127.0.0.1", 6379)],
+        },
+    }
+}

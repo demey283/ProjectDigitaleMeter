@@ -4,7 +4,7 @@ from .models import P1Meting
 
 def geschiedenis(request):
     grens = timezone.now() - timezone.timedelta(days=7)
-    metingen = P1Meting.objects.filter(timestamp__gte=grens).values(
+    metingen = P1Meting.objects.filter(timestamp__gte=grens).order_by("timestamp").values(
         "timestamp",
         "verbruik_dag", "verbruik_nacht",
         "injectie_dag", "injectie_nacht",
