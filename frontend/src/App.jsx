@@ -19,7 +19,7 @@ const styles = {
   statusBadge: { display: "inline-block", padding: "4px 12px", borderRadius: "20px", fontSize: "13px", fontWeight: "bold" },
   header: { color: "white", marginBottom: "8px" },
   sectionTitle: { color: "#cdd6f4", margin: "24px 0 12px" },
-  tabs: { display: "flex", gap: "8px", marginBottom: "24px" },
+  tabs: { display: "flex", gap: "8px", marginBottom: "24px", flexWrap: "wrap" },
   tab: { padding: "10px 24px", borderRadius: "8px", border: "none", cursor: "pointer", fontWeight: "bold", fontSize: "14px" },
 };
 
@@ -88,12 +88,30 @@ function LiveTab({ data }) {
   );
 }
 
-function GrafiekTab({ geschiedenis }) {
+function GrafiekTab({ geschiedenis, periode, setPeriode }) {
   const [grafiek, setGrafiek] = useState("vermogen");
+
+  const periodeLabels = {
+    dag: "24u",
+    week: "7 dagen",
+    maand: "30 dagen",
+    jaar: "1 jaar",
+  };
+
+  const tijdFormaat = (timestamp) => {
+    const d = new Date(timestamp);
+    if (periode === "dag") {
+      return d.toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
+    } else if (periode === "week") {
+      return d.toLocaleDateString("nl-BE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } else {
+      return d.toLocaleDateString("nl-BE", { day: "2-digit", month: "2-digit" });
+    }
+  };
 
   const geformatteerdData = geschiedenis.map(m => ({
     ...m,
-    tijd: new Date(m.timestamp).toLocaleDateString("nl-BE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+    tijd: tijdFormaat(m.timestamp),
   }));
 
   const grafieken = {
@@ -117,7 +135,24 @@ function GrafiekTab({ geschiedenis }) {
 
   return (
     <>
-      <h2 style={styles.sectionTitle}>📈 Geschiedenis — laatste 7 dagen</h2>
+      <h2 style={styles.sectionTitle}>📈 Geschiedenis</h2>
+
+      {/* Periode kiezer */}
+      <div style={{ ...styles.tabs, marginBottom: "12px" }}>
+        {Object.entries(periodeLabels).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setPeriode(key)}
+            style={{
+              ...styles.tab,
+              background: periode === key ? "#cdd6f4" : "#2a2a3e",
+              color: periode === key ? "#13131f" : "white",
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {/* Grafiek kiezer */}
       <div style={styles.tabs}>
@@ -129,6 +164,8 @@ function GrafiekTab({ geschiedenis }) {
               ...styles.tab,
               background: grafiek === key ? "#89b4fa" : "#2a2a3e",
               color: grafiek === key ? "#13131f" : "white",
+              fontSize: "12px",
+              padding: "8px 16px",
             }}
           >
             {val.label}
@@ -146,33 +183,23 @@ function GrafiekTab({ geschiedenis }) {
               <CartesianGrid strokeDasharray="3 3" stroke="#2a2a3e" />
               <XAxis dataKey="tijd" stroke="#aaa" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
               <YAxis stroke="#aaa" tick={{ fontSize: 11 }} />
-              <Tooltip
-                contentStyle={{ background: "#2a2a3e", border: "none", borderRadius: "8px", color: "white" }}
-              />
+              <Tooltip contentStyle={{ background: "#2a2a3e", border: "none", borderRadius: "8px", color: "white" }} />
               <Legend />
               {grafieken[grafiek].lines.map(l => (
-                <Line
-                  key={l.key}
-                  type="monotone"
-                  dataKey={l.key}
-                  name={l.naam}
-                  stroke={l.kleur}
-                  dot={false}
-                  strokeWidth={2}
-                />
+                <Line key={l.key} type="monotone" dataKey={l.key} name={l.naam} stroke={l.kleur} dot={false} strokeWidth={2} />
               ))}
             </LineChart>
           </ResponsiveContainer>
         )}
       </div>
 
-      {/* Samenvatting laatste 7 dagen */}
+      {/* Samenvatting */}
       {geschiedenis.length > 0 && (() => {
-        const laatste = geschiedenis[0];
-        const eerste = geschiedenis[geschiedenis.length - 1];
+        const laatste = geschiedenis[geschiedenis.length - 1];
+        const eerste = geschiedenis[0];
         return (
           <>
-            <h2 style={styles.sectionTitle}>📋 Samenvatting laatste 7 dagen</h2>
+            <h2 style={styles.sectionTitle}>📋 Samenvatting — {periodeLabels[periode]}</h2>
             <div style={styles.grid}>
               <Card title="Verbruik dag (verschil)" value={(laatste.verbruik_dag - eerste.verbruik_dag).toFixed(3)} unit="kWh" style={styles.verbruik} />
               <Card title="Verbruik nacht (verschil)" value={(laatste.verbruik_nacht - eerste.verbruik_nacht).toFixed(3)} unit="kWh" style={styles.verbruik} />
@@ -191,6 +218,21 @@ export default function App() {
   const [geschiedenis, setGeschiedenis] = useState([]);
   const [verbonden, setVerbonden] = useState(false);
   const [actieveTab, setActieveTab] = useState("live");
+  const [periode, setPeriode] = useState("dag");
+
+  // Geschiedenis ophalen op basis van periode
+  useEffect(() => {
+    const laadGeschiedenis = () => {
+      const apiBase = `${window.location.protocol}//${window.location.host}`;
+      fetch(`${apiBase}/api/geschiedenis/?periode=${periode}`)
+        .then(res => res.json())
+        .then(setGeschiedenis)
+        .catch(console.error);
+    };
+    laadGeschiedenis();
+    const interval = setInterval(laadGeschiedenis, 60000);
+    return () => clearInterval(interval);
+  }, [periode]);
 
   // WebSocket voor live data
   useEffect(() => {
@@ -207,30 +249,11 @@ export default function App() {
     return () => socket.close();
   }, []);
 
-  // REST API voor geschiedenis
-  useEffect(() => {
-    const laadGeschiedenis = () => {
-      const apiBase = `${window.location.protocol}//${window.location.host}`;
-      fetch(`${apiBase}/api/geschiedenis/`)
-        .then(res => res.json())
-        .then(setGeschiedenis)
-        .catch(console.error);
-    };
-    laadGeschiedenis();
-    const interval = setInterval(laadGeschiedenis, 60000); // elke minuut verversen
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <div style={styles.container}>
-      {/* Header */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px", flexWrap: "wrap" }}>
         <h1 style={styles.header}>⚡ Digitale Meter</h1>
-        <span style={{
-          ...styles.statusBadge,
-          background: verbonden ? "#a6e3a1" : "#f38ba8",
-          color: "#13131f"
-        }}>
+        <span style={{ ...styles.statusBadge, background: verbonden ? "#a6e3a1" : "#f38ba8", color: "#13131f" }}>
           {verbonden ? "● Verbonden" : "● Verbroken"}
         </span>
         {data?.timestamp && (
@@ -238,7 +261,6 @@ export default function App() {
         )}
       </div>
 
-      {/* Tabs */}
       <div style={styles.tabs}>
         {[["live", "⚡ Live"], ["geschiedenis", "📈 Geschiedenis"]].map(([key, label]) => (
           <button
@@ -257,7 +279,7 @@ export default function App() {
 
       {actieveTab === "live"
         ? <LiveTab data={data} />
-        : <GrafiekTab geschiedenis={geschiedenis} />
+        : <GrafiekTab geschiedenis={geschiedenis} periode={periode} setPeriode={setPeriode} />
       }
     </div>
   );
