@@ -25,6 +25,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/geschiedenis/", views.geschiedenis),
     path("", TemplateView.as_view(template_name="index.html")),
+    path("api/status/", views.pi_status),
+    path("api/apparaten/", views.apparaten_status),
 ]
 
 urlpatterns += staticfiles_urlpatterns()

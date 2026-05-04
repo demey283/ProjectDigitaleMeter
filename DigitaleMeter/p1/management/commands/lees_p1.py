@@ -109,7 +109,7 @@ class Command(BaseCommand):
                                     laatste_opslag = nu
                                     self.stdout.write(f"Meting opgeslagen: {result['timestamp']}")
                                 else:
-                                    self.stdout.write("⚠️ Ongeldige meting (alles 0) → overgeslagen")
+                                    self.stdout.write("Ongeldige meting (alles 0) → overgeslagen")
                             buffer = []
 
             except serial.SerialException as e:

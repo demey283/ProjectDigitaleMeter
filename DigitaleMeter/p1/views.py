@@ -1,43 +1,58 @@
-# views.py
 from django.http import JsonResponse
 from django.utils import timezone
 from datetime import timedelta
-from .models import P1Meting, P1MetingAggregaat
+from .models import P1Meting
+from .consumers import verbonden_apparaten
+import subprocess
 
 def geschiedenis(request):
     periode = request.GET.get("periode", "dag")
     nu = timezone.now()
 
     if periode == "dag":
-        # Laatste 24u — ruwe data
         van = nu - timedelta(hours=24)
-        metingen = P1Meting.objects.filter(timestamp__gte=van)
-
     elif periode == "week":
-        # Laatste 7 dagen — 15min aggregaat
         van = nu - timedelta(days=7)
-        metingen = P1MetingAggregaat.objects.filter(
-            timestamp__gte=van,
-            resolutie="15min"
-        )
-
     elif periode == "maand":
-        # Laatste 30 dagen — uur aggregaat
         van = nu - timedelta(days=30)
-        metingen = P1MetingAggregaat.objects.filter(
-            timestamp__gte=van,
-            resolutie="uur"
-        )
-
     elif periode == "jaar":
-        # Laatste 365 dagen — dag aggregaat
-        van = nu - timedelta(days=365),
-        metingen = P1MetingAggregaat.objects.filter(
-            timestamp__gte=van,
-            resolutie="dag"
-        )
-
+        van = nu - timedelta(days=365)
     else:
         return JsonResponse({"error": "Ongeldige periode"}, status=400)
 
-    return JsonResponse(list(metingen.values()), safe=False)
+    metingen = P1Meting.objects.filter(timestamp__gte=van).order_by("timestamp").values(
+        "timestamp",
+        "verbruik_dag", "verbruik_nacht",
+        "injectie_dag", "injectie_nacht",
+        "vermogen_actueel", "injectie_actueel",
+    )
+
+    return JsonResponse(list(metingen), safe=False)
+
+def pi_status(request):
+    try:
+        temp_raw = subprocess.check_output(["vcgencmd", "measure_temp"]).decode()
+        temp = float(temp_raw.replace("temp=", "").replace("'C\n", ""))
+    except:
+        temp = None
+
+    return JsonResponse({
+        "online": True,
+        "temperatuur": temp,
+        "timestamp": timezone.now().isoformat(),
+    })
+
+def apparaten_status(request):
+    nu = timezone.now()
+    esp32_online = False
+
+    for apparaat in verbonden_apparaten.values():
+        if apparaat.get("device") == "esp32":
+            laatste = apparaat.get("laatste_ping")
+
+            if laatste and (nu - laatste).total_seconds() < 60:
+                esp32_online = True
+
+    return JsonResponse({
+        "esp32_online": esp32_online,
+    })
