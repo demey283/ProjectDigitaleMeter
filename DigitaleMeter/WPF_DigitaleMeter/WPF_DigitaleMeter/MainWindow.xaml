@@ -1,0 +1,202 @@
+﻿<Window x:Class="WPF_DigitaleMeter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Digitale Meter" Height="700" Width="1000"
+        Background="#F4F3F8" FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Background="White" BorderBrush="#E8E6F0" BorderThickness="0,0,0,1">
+            <Grid Margin="24,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="#1A1A2E">
+                        Digitale<Run Foreground="#7C6AF7">Meter</Run>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" >
+                    <Ellipse x:Name="statusDot" Width="8" Height="8" Fill="#EF4444" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="statusText" Text="Verbinden..." Foreground="#AAA" FontSize="12"/>
+                    <TextBlock x:Name="timeBlock" Text="" Foreground="#AAA" FontSize="11" Margin="16,0,0,0" FontFamily="Consolas"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24">
+
+                <!-- Sectie: Actueel -->
+                <TextBlock Text="ACTUEEL"
+           FontSize="11"
+           FontWeight="SemiBold"
+           Foreground="#AAA"
+           Margin="0,0,0,12"/>
+
+                <UniformGrid Columns="3" Margin="0,0,0,24">
+
+                    <!-- VERBRUIK -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#EF4444</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="VERBRUIK ACTUEEL" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="vermogenBlock"
+                       Text="— kW"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#EF4444"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- INJECTIE -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#22C55E</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="INJECTIE ACTUEEL" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="injectieBlock"
+                       Text="— kW"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#22C55E"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- SPANNING L1 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#7C6AF7</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="SPANNING L1" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="spanningBlock"
+                       Text="— V"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#7C6AF7"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- STROOM L1 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#60A5FA</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="STROOM L1" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="stroomBlock"
+                       Text="— A"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#60A5FA"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- SPANNING L2 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#A855F7</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="SPANNING L2" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="spanningL2Block"
+                       Text="— V"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#A855F7"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- STROOM L2 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#38BDF8</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="STROOM L2" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="stroomL2Block"
+                       Text="— A"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#38BDF8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- SPANNING L3 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#F59E0B</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="SPANNING L3" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="spanningL3Block"
+                       Text="— V"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#F59E0B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- STROOM L3 -->
+                    <Border Style="{StaticResource CardStyle}" Margin="6">
+                        <Border.BorderThickness>0,2,0,0</Border.BorderThickness>
+                        <Border.BorderBrush>#10B981</Border.BorderBrush>
+                        <StackPanel>
+                            <TextBlock Text="STROOM L3" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="stroomL3Block"
+                       Text="— A"
+                       Style="{StaticResource ValueStyle}"
+                       Foreground="#10B981"/>
+                        </StackPanel>
+                    </Border>
+
+                </UniformGrid>
+                <!-- Sectie: Totalen -->
+                <TextBlock Text="TOTALEN" FontSize="11" FontWeight="SemiBold" Foreground="#AAA"
+                           Margin="0,0,0,12"/>
+                <UniformGrid Columns="4" Margin="0,0,0,24">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="VERBRUIK DAG" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="verbruikDagBlock" Text="— kWh" Style="{StaticResource ValueStyle}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}" Margin="4,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="VERBRUIK NACHT" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="verbruikNachtBlock" Text="— kWh" Style="{StaticResource ValueStyle}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}" Margin="4,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="INJECTIE DAG" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="injectieDagBlock" Text="— kWh" Style="{StaticResource ValueStyle}" Foreground="#22C55E"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="INJECTIE NACHT" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock x:Name="injectieNachtBlock" Text="— kWh" Style="{StaticResource ValueStyle}" Foreground="#22C55E"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Knop naar geschiedenis -->
+                <Border Background="White" BorderBrush="#E8E6F0" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,0">
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="GESCHIEDENIS" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="Bekijk grafieken en historische data" Foreground="#AAA" FontSize="13"/>
+                        </StackPanel>
+                        <Button x:Name="BtnPage" Content="Bekijk grafiek →"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Click="BtnPage_Click"
+                                Background="#7C6AF7" Foreground="White"
+                                FontSize="13" FontWeight="SemiBold"
+                                Padding="16,10" BorderThickness="0">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="8"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
