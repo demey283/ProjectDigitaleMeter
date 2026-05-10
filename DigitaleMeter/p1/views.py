@@ -1,34 +1,44 @@
 from django.http import JsonResponse
-from django.utils import timezone
 from datetime import timedelta
-from .models import P1Meting
-from .consumers import verbonden_apparaten
+from .models import P1MetingAggregaat
 import subprocess
+from django.utils import timezone
+import datetime
 
 def geschiedenis(request):
     periode = request.GET.get("periode", "dag")
     nu = timezone.now()
 
-    if periode == "dag":
-        van = nu - timedelta(hours=24)
-    elif periode == "week":
-        van = nu - timedelta(days=7)
-    elif periode == "maand":
-        van = nu - timedelta(days=30)
-    elif periode == "jaar":
-        van = nu - timedelta(days=365)
-    else:
+    mapping = {
+        "dag": (timedelta(hours=24), "1min"),
+        "week": (timedelta(days=7), "15min"),
+        "maand": (timedelta(days=30), "uur"),
+        "jaar": (timedelta(days=365), "dag"),
+    }
+
+    if periode not in mapping:
         return JsonResponse({"error": "Ongeldige periode"}, status=400)
 
-    metingen = P1Meting.objects.filter(timestamp__gte=van).order_by("timestamp").values(
-        "timestamp",
-        "verbruik_dag", "verbruik_nacht",
-        "injectie_dag", "injectie_nacht",
-        "vermogen_actueel", "injectie_actueel",
-    )
+    van_delta, resolutie = mapping[periode]
+    van = nu - van_delta
 
-    return JsonResponse(list(metingen), safe=False)
+    data = list(P1MetingAggregaat.objects.filter(
+        timestamp__gte=van,
+        resolutie=resolutie
+    ).order_by("timestamp").values())
 
+    if not data:
+        return JsonResponse([], safe=False)
+
+    # Normaliseer cumulatieve velden relatief aan het eerste datapunt
+    eerste = data[0]
+    velden = ["verbruik_dag", "verbruik_nacht", "injectie_dag", "injectie_nacht", "gas_verbruik"]
+
+    for rij in data:
+        for veld in velden:
+            rij[veld] = round((rij[veld] or 0) - (eerste[veld] or 0), 3)
+
+    return JsonResponse(data, safe=False)
 def pi_status(request):
     try:
         temp_raw = subprocess.check_output(["vcgencmd", "measure_temp"]).decode()
@@ -43,16 +53,22 @@ def pi_status(request):
     })
 
 def apparaten_status(request):
-    nu = timezone.now()
-    esp32_online = False
+    from p1.consumers import verbonden_apparaten
 
-    for apparaat in verbonden_apparaten.values():
-        if apparaat.get("device") == "esp32":
-            laatste = apparaat.get("laatste_ping")
+    grens = timezone.now() - datetime.timedelta(seconds=30)
 
-            if laatste and (nu - laatste).total_seconds() < 60:
-                esp32_online = True
+    esp32_online = any(
+        info["device"] == "esp32" and info["laatste_ping"] >= grens
+        for info in verbonden_apparaten.values()
+    )
 
     return JsonResponse({
         "esp32_online": esp32_online,
+        "apparaten": [
+            {
+                "device": info["device"],
+                "laatste_ping": info["laatste_ping"].isoformat(),
+            }
+            for info in verbonden_apparaten.values()
+        ]
     })

@@ -169,14 +169,12 @@ useEffect(() => {
     return d.toLocaleDateString("nl-BE", { day: "2-digit", month: "2-digit" });
   };
   const formatP1Timestamp = (ts) => {
-  if (!ts || ts.length < 12) return ts;
-  const jaar = "20" + ts.slice(0, 2);
-  const maand = ts.slice(2, 4);
-  const dag = ts.slice(4, 6);
-  const uur = ts.slice(6, 8);
-  const minuut = ts.slice(8, 10);
-  const seconde = ts.slice(10, 12);
-  return `${dag}/${maand}/${jaar} ${uur}:${minuut}:${seconde}`;
+    if (!ts) return "";
+    const d = new Date(ts);
+    return d.toLocaleDateString("nl-BE", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
   };
   const chartData = geschiedenis.map(m => ({ ...m, tijd: tijdFormaat(m.timestamp) }));
 
