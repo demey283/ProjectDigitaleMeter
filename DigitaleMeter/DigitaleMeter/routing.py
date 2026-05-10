@@ -1,6 +1,6 @@
 from django.urls import path
+from p1.consumers import P1Consumer
 
-from . import consumers
 websocket_urlpatterns = [
-    path("ws/p1/", consumers.P1Consumer.as_asgi())
+    path("ws/p1/", P1Consumer.as_asgi()),
 ]
