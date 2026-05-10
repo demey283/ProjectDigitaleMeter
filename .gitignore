@@ -8,3 +8,9 @@ node_modules/
 frontend/dist/
 db.sqlite3
 .env
+.vs/
+bin/
+obj/
+__pycache__/
+*.pyc
+*.user
